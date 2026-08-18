@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biru Yadav — Data Science Student &amp; Python Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FBFBF8;
+    --surface: #FFFFFF;
+    --ink: #15181F;
+    --muted: #6B7280;
+    --faint: #9CA3AF;
+    --line: #E7E5DE;
+    --indigo: #3A4CE0;
+    --indigo-soft: #EEF0FD;
+    --mint: #1B9C7C;
+    --car-red: #C8342A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.65;
+  }
+  ::selection{ background:var(--indigo-soft); color:var(--indigo); }
+
+  .wrap{ max-width:880px; margin:0 auto; padding:0 28px; }
+
+  header{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:30px 0; position:relative; z-index:20; background:var(--bg);
+  }
+  .logo{ font-family:'Fraunces', serif; font-weight:600; font-size:19px; }
+  nav{ display:flex; gap:26px; align-items:center; }
+  nav a{
+    color:var(--muted); text-decoration:none; font-size:14px;
+    transition:color 0.2s;
+  }
+  nav a:hover{ color:var(--indigo); }
+  .nav-resume{
+    border:1px solid var(--line); padding:8px 16px; border-radius:100px;
+    color:var(--ink) !important; font-size:13px; font-weight:500;
+  }
+  .nav-resume:hover{ border-color:var(--ink); color:var(--ink) !important; }
+
+  /* ---- SCROLL CAR SCENE ---- */
+  .car-scene{
+    position:relative; height:280vh;
+  }
+  .car-sticky{
+    position:sticky; top:0; height:100vh; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg, #FBFBF8 0%, #F3F2EC 100%);
+    --progress:0;
+  }
+
+  .wind-layer{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    overflow:hidden;
+  }
+  .streak{
+    position:absolute; left:0; height:2px; width:46%;
+    background:linear-gradient(90deg, transparent, rgba(120,130,150,0.55), transparent);
+    opacity:0; will-change:transform, opacity;
+  }
+  .streak.right{ left:54%; }
+  @keyframes streakMoveLeft{
+    0%{ transform:translateX(120%); }
+    100%{ transform:translateX(-40%); }
+  }
+  @keyframes streakMoveRight{
+    0%{ transform:translateX(-120%); }
+    100%{ transform:translateX(40%); }
+  }
+
+  .headlight-glow{
+    position:absolute; top:50%; width:180px; height:180px; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,247,214,0.9) 0%, rgba(255,247,214,0.35) 35%, transparent 70%);
+    opacity:0; z-index:3; pointer-events:none; will-change:transform, opacity;
+  }
+  .headlight-glow.left{ left:50%; margin-left:-160px; }
+  .headlight-glow.right{ left:50%; margin-left:-20px; }
+  .road-line{
+    position:absolute; bottom:18%; left:0; right:0; height:1px;
+    background:var(--line);
+  }
+
+  .speed-field{
+    position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none;
+  }
+  #speed-svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .light-streak{
+    position:absolute; height:2px; width:160px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, rgba(255,244,214,0.9), transparent);
+    filter:blur(0.4px);
+    opacity:0;
+  }
+  .light-streak.warm{ background:linear-gradient(90deg, transparent, rgba(255,200,150,0.85), transparent); }
+  @keyframes streakMove{
+    0%{ transform:translateX(-30vw); }
+    100%{ transform:translateX(130vw); }
+  }
+  .scene-copy{
+    position:absolute; top:12%; left:0; right:0; text-align:center;
+    z-index:5; padding:0 28px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--mint); margin-bottom:18px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:500; font-optical-sizing:auto;
+    font-size:clamp(34px, 5.6vw, 58px); line-height:1.1; letter-spacing:-0.5px;
+    max-width:700px; margin:0 auto 18px;
+  }
+  h1 em{ font-style:italic; color:var(--indigo); }
+  .hero-sub{ font-size:16.5px; color:var(--muted); max-width:480px; margin:0 auto; }
+
+  #car-svg{ position:absolute; width:340px; will-change:transform; z-index:3; }
+  .scroll-hint{
+    position:absolute; bottom:6%; left:0; right:0; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--faint);
+    letter-spacing:0.05em; text-transform:uppercase; z-index:5;
+  }
+
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:30px; position:relative; z-index:5; }
+  .btn{
+    font-size:14px; padding:13px 24px; border-radius:100px; text-decoration:none;
+    transition:all 0.2s; display:inline-block; font-weight:500;
+  }
+  .btn-primary{ background:var(--ink); color:#fff; }
+  .btn-primary:hover{ background:var(--indigo); }
+  .btn-ghost{ border:1px solid var(--line); color:var(--ink); background:var(--bg); }
+  .btn-ghost:hover{ border-color:var(--ink); }
+
+  /* ---- SECTIONS ---- */
+  section{ padding:64px 0; border-top:1px solid var(--line); position:relative; background:var(--bg); z-index:10; }
+  .kicker{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--faint); margin-bottom:14px;
+  }
+  .section-title{
+    font-family:'Fraunces', serif; font-weight:500; font-size:30px; margin-bottom:34px;
+    max-width:520px;
+  }
+
+  .about-grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:56px; }
+  .about-text p{ color:var(--muted); font-size:16px; margin-bottom:16px; max-width:480px; }
+  .about-text strong{ color:var(--ink); font-weight:600; }
+  .fact{ padding:16px 0; border-bottom:1px solid var(--line); }
+  .fact:last-child{ border-bottom:none; }
+  .fact-label{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--faint); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+  .fact-value{ font-size:15.5px; font-weight:500; }
+
+  .skill-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .skill-cell{ background:var(--surface); padding:20px 18px; }
+  .skill-cell .n{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--faint); margin-bottom:6px; }
+  .skill-cell .s{ font-size:15px; font-weight:500; }
+
+  .proj{
+    display:grid; grid-template-columns:120px 1fr; gap:24px;
+    padding:26px 0; border-bottom:1px solid var(--line);
+  }
+  .proj:first-child{ padding-top:0; }
+  .proj:last-child{ border-bottom:none; }
+  .proj-tag{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--mint); }
+  .proj-name{ font-family:'Fraunces', serif; font-weight:500; font-size:19px; margin-bottom:8px; }
+  .proj-desc{ color:var(--muted); font-size:15px; margin-bottom:10px; max-width:500px; }
+  .proj-stack{ display:flex; gap:14px; flex-wrap:wrap; }
+  .proj-stack span{ font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--faint); }
+
+  .learning-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  .learning-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:20px;
+  }
+  .learning-card .status{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--indigo);
+    text-transform:uppercase; margin-bottom:8px;
+  }
+  .learning-card .what{ font-weight:600; font-size:15.5px; margin-bottom:4px; }
+  .learning-card .why{ color:var(--muted); font-size:14px; }
+
+  .edu-row{ display:grid; grid-template-columns:140px 1fr; gap:20px; padding:18px 0; border-bottom:1px solid var(--line); }
+  .edu-row:last-child{ border-bottom:none; }
+  .edu-year{ font-family:'IBM Plex Mono', monospace; color:var(--faint); font-size:13.5px; }
+  .edu-title{ font-weight:600; font-size:16px; margin-bottom:3px; }
+  .edu-sub{ color:var(--muted); font-size:14.5px; }
+
+  .contact-box{
+    background:var(--ink); color:#fff; border-radius:18px;
+    padding:48px 44px; display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:24px;
+  }
+  .contact-box h3{ font-family:'Fraunces', serif; font-weight:500; font-size:28px; max-width:360px; }
+  .contact-links{ display:flex; flex-direction:column; gap:10px; align-items:flex-end; }
+  .contact-links a{
+    color:#fff; text-decoration:none; font-size:14.5px; opacity:0.85;
+    border-bottom:1px solid rgba(255,255,255,0.25); padding-bottom:2px;
+  }
+  .contact-links a:hover{ opacity:1; border-color:#fff; }
+
+  footer{ text-align:center; padding:40px 0; color:var(--faint); font-size:13px; background:var(--bg); position:relative; z-index:10; }
+
+  @media (max-width:720px){
+    .about-grid{ grid-template-columns:1fr; }
+    .skill-grid{ grid-template-columns:repeat(2, 1fr); }
+    .learning-grid{ grid-template-columns:1fr; }
+    .proj{ grid-template-columns:1fr; gap:8px; }
+    nav a:not(.nav-resume){ display:none; }
+    .contact-box{ flex-direction:column; align-items:flex-start; }
+    .contact-links{ align-items:flex-start; }
+    #car-svg{ width:220px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo">Biru Yadav</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <a href="Biru_Yadav_Resume.pdf" download class="nav-resume">Resume ↓</a>
+    </nav>
+  </header>
+</div>
+
+<div class="car-scene">
+  <div class="car-sticky">
+    <div class="scene-copy">
+      <div class="eyebrow">Data Science &amp; Applications — IIT Madras</div>
+      <h1>Learning to turn <em>data</em> into decisions.</h1>
+      <p class="hero-sub">I'm Biru — an 18-year-old student and Python developer, currently figuring out how to build things worth building. Future founder, in progress.</p>
+      <div class="cta-row">
+        <a href="#projects" class="btn btn-primary">View projects</a>
+        <a href="Biru_Yadav_Resume.pdf" download class="btn btn-ghost">Download resume</a>
+      </div>
+    </div>
+
+    <div class="speed-field" id="speedField">
+      <svg id="speed-svg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+        <g id="speedLines" stroke="#ffffff" stroke-width="2" opacity="0">
+          <line x1="500" y1="300" x2="-100" y2="60"/>
+          <line x1="500" y1="300" x2="-140" y2="180"/>
+          <line x1="500" y1="300" x2="-160" y2="320"/>
+          <line x1="500" y1="300" x2="-140" y2="460"/>
+          <line x1="500" y1="300" x2="-100" y2="560"/>
+          <line x1="500" y1="300" x2="1100" y2="60"/>
+          <line x1="500" y1="300" x2="1140" y2="180"/>
+          <line x1="500" y1="300" x2="1160" y2="320"/>
+          <line x1="500" y1="300" x2="1140" y2="460"/>
+          <line x1="500" y1="300" x2="1100" y2="560"/>
+        </g>
+      </svg>
+      <div class="light-streak" style="top:22%;"></div>
+      <div class="light-streak warm" style="top:38%;"></div>
+      <div class="light-streak" style="top:52%;"></div>
+      <div class="light-streak warm" style="top:64%;"></div>
+      <div class="light-streak" style="top:78%;"></div>
+    </div>
+
+    <svg id="car-svg" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#E8493C"/>
+          <stop offset="50%" stop-color="#C8342A"/>
+          <stop offset="100%" stop-color="#7E1D16"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#E6F2F7"/>
+          <stop offset="100%" stop-color="#9FC2D4"/>
+        </linearGradient>
+        <radialGradient id="lightGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFF6D6"/>
+          <stop offset="100%" stop-color="#FFD24D" stop-opacity="0.15"/>
+        </radialGradient>
+      </defs>
+
+      <ellipse cx="210" cy="244" rx="150" ry="12" fill="#000" opacity="0.10"/>
+
+      <path d="M210,40
+               C230,40 248,42 260,46
+               C285,55 300,75 300,100
+               C300,112 320,120 350,130
+               C368,138 378,150 378,165
+               C378,185 374,200 368,210
+               C355,222 342,225 330,226
+               C300,230 250,232 210,232
+               C170,232 120,230 90,226
+               C78,225 65,222 52,210
+               C46,200 42,185 42,165
+               C42,150 52,138 70,130
+               C100,120 120,112 120,100
+               C120,75 135,55 160,46
+               C172,42 190,40 210,40 Z"
+            fill="url(#bodyGrad)"/>
+
+      <path d="M172,50 C188,45 232,45 248,50 L282,96 L138,96 Z" fill="url(#glassGrad)" opacity="0.95"/>
+      <path d="M210,50 L210,94" stroke="#8fb6c9" stroke-width="2" opacity="0.6"/>
+
+      <path d="M135,98 L285,98 L296,112 L124,112 Z" fill="#9c2b21" opacity="0.65"/>
+      <path d="M210,98 L210,111" stroke="#6b1a14" stroke-width="2" opacity="0.5"/>
+
+      <rect x="176" y="150" width="68" height="46" rx="4" fill="#2a2a2a"/>
+      <g stroke="#4a4a4a" stroke-width="2">
+        <line x1="184" y1="150" x2="184" y2="196"/>
+        <line x1="196" y1="150" x2="196" y2="196"/>
+        <line x1="208" y1="150" x2="208" y2="196"/>
+        <line x1="220" y1="150" x2="220" y2="196"/>
+        <line x1="232" y1="150" x2="232" y2="196"/>
+      </g>
+
+      <circle cx="63" cy="30" r="0" opacity="0"/>
+      <g>
+        <path d="M60,148 L112,140 C122,142 128,150 128,160 L126,178 C124,188 114,194 104,192 L64,182 C54,178 48,168 50,158 Z" fill="url(#lightGlow)"/>
+        <path d="M60,148 L112,140 C122,142 128,150 128,160 L126,178 C124,188 114,194 104,192 L64,182 C54,178 48,168 50,158 Z" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+      </g>
+      <g>
+        <path d="M360,148 L308,140 C298,142 292,150 292,160 L294,178 C296,188 306,194 316,192 L356,182 C366,178 372,168 370,158 Z" fill="url(#lightGlow)"/>
+        <path d="M360,148 L308,140 C298,142 292,150 292,160 L294,178 C296,188 306,194 316,192 L356,182 C366,178 372,168 370,158 Z" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.5"/>
+      </g>
+
+      <path d="M40,168 C46,180 56,186 68,188 L64,196 C50,194 40,186 34,174 Z" fill="#7E1D16"/>
+      <path d="M380,168 C374,180 364,186 352,188 L356,196 C370,194 380,186 386,174 Z" fill="#7E1D16"/>
+
+      <rect x="8" y="212" width="404" height="14" rx="6" fill="#2a2a2a"/>
+      <rect x="8" y="212" width="404" height="5" rx="2.5" fill="#4a4a4a" opacity="0.6"/>
+
+      <circle cx="210" cy="118" r="9" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.7"/>
+      <circle cx="210" cy="118" r="3" fill="#fff" opacity="0.7"/>
+
+      <path d="M74,116 C78,108 88,104 96,106 L92,116 Z" fill="#3a0e0a" opacity="0.7"/>
+      <path d="M346,116 C342,108 332,104 324,106 L328,116 Z" fill="#3a0e0a" opacity="0.7"/>
+    </svg>
+
+    <div class="road-line"></div>
+    <div class="scroll-hint">scroll ↓</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section id="about">
+    <div class="kicker">About</div>
+    <h2 class="section-title">Currently a student. Eventually a founder.</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm <strong>Biru Yadav</strong>, pursuing a <strong>BS in Data Science and Applications at IIT Madras</strong>. Most days I'm writing Python — cleaning messy datasets, training small models, or just trying to understand why a piece of code isn't doing what I think it should.</p>
+        <p>I don't think of myself as just a developer. I'm building toward something bigger — a company of my own, eventually, in the data and AI space. Everything I build right now is practice for that.</p>
+        <p>Outside of code, I'm into cars and speed — which is partly why this page drives the way it does.</p>
+      </div>
+      <div>
+        <div class="fact"><div class="fact-label">Age</div><div class="fact-value">18</div></div>
+        <div class="fact"><div class="fact-label">Studying</div><div class="fact-value">BS, Data Science &amp; Applications</div></div>
+        <div class="fact"><div class="fact-label">Institute</div><div class="fact-value">IIT Madras</div></div>
+        <div class="fact"><div class="fact-label">Primary language</div><div class="fact-value">Python</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="kicker">Skills</div>
+    <h2 class="section-title">What I work with</h2>
+    <div class="skill-grid">
+      <div class="skill-cell"><div class="n">01</div><div class="s">Python</div></div>
+      <div class="skill-cell"><div class="n">02</div><div class="s">Pandas</div></div>
+      <div class="skill-cell"><div class="n">03</div><div class="s">NumPy</div></div>
+      <div class="skill-cell"><div class="n">04</div><div class="s">Scikit-learn</div></div>
+      <div class="skill-cell"><div class="n">05</div><div class="s">SQL</div></div>
+      <div class="skill-cell"><div class="n">06</div><div class="s">Data Visualization</div></div>
+      <div class="skill-cell"><div class="n">07</div><div class="s">Streamlit</div></div>
+      <div class="skill-cell"><div class="n">08</div><div class="s">Git &amp; GitHub</div></div>
+      <div class="skill-cell"><div class="n">09</div><div class="s">Jupyter</div></div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="kicker">Projects</div>
+    <h2 class="section-title">A few things I've built</h2>
+
+    <div class="proj">
+      <div class="proj-tag">ML</div>
+      <div>
+        <div class="proj-name">Student Grade Predictor</div>
+        <p class="proj-desc">A regression model that predicts a student's final grade from study habits and attendance data — built to practice the full ML workflow end to end.</p>
+        <div class="proj-stack"><span>Python</span><span>Pandas</span><span>Scikit-learn</span></div>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div class="proj-tag">Recsys</div>
+      <div>
+        <div class="proj-name">Movie Recommender</div>
+        <p class="proj-desc">A content-based recommendation engine that suggests movies using similarity scores computed over genres and plot descriptions.</p>
+        <div class="proj-stack"><span>Python</span><span>Pandas</span><span>NLP basics</span></div>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div class="proj-tag">App</div>
+      <div>
+        <div class="proj-name">Expense Tracker Dashboard</div>
+        <p class="proj-desc">A small Streamlit app to log daily expenses and visualize spending trends by category and month.</p>
+        <div class="proj-stack"><span>Python</span><span>Streamlit</span><span>Matplotlib</span></div>
+      </div>
+    </div>
+
+    <div class="proj">
+      <div class="proj-tag">Analysis</div>
+      <div>
+        <div class="proj-name">COVID Data Explorer</div>
+        <p class="proj-desc">An exploratory data analysis project on public COVID-19 datasets, comparing case trends across states with interactive charts.</p>
+        <div class="proj-stack"><span>Python</span><span>Pandas</span><span>SQL</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="learning">
+    <div class="kicker">Currently learning</div>
+    <h2 class="section-title">What's next on the list</h2>
+    <div class="learning-grid">
+      <div class="learning-card">
+        <div class="status">in progress</div>
+        <div class="what">Deep learning fundamentals</div>
+        <div class="why">Working through neural networks and PyTorch basics.</div>
+      </div>
+      <div class="learning-card">
+        <div class="status">up next</div>
+        <div class="what">Web development basics</div>
+        <div class="why">HTML, CSS and JS — so I can build my own tools end to end.</div>
+      </div>
+      <div class="learning-card">
+        <div class="status">exploring</div>
+        <div class="what">Startup fundamentals</div>
+        <div class="why">Reading about how early-stage companies get built.</div>
+      </div>
+      <div class="learning-card">
+        <div class="status">ongoing</div>
+        <div class="what">Competitive programming</div>
+        <div class="why">Sharpening core problem-solving with Python.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="kicker">Education</div>
+    <h2 class="section-title">Timeline</h2>
+    <div class="edu-row">
+      <div class="edu-year">2024 — present</div>
+      <div>
+        <div class="edu-title">BS, Data Science &amp; Applications</div>
+        <div class="edu-sub">Indian Institute of Technology, Madras</div>
+      </div>
+    </div>
+    <div class="edu-row">
+      <div class="edu-year">Ongoing</div>
+      <div>
+        <div class="edu-title">Self-taught Python development</div>
+        <div class="edu-sub">Building mini projects, learning ML fundamentals</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" style="padding-bottom:32px;">
+    <div class="contact-box">
+      <h3>Want to build something together, or just say hi?</h3>
+      <div class="contact-links">
+        <a href="mailto:birukumar1106@gmail.com">birukumar1106@gmail.com</a>
+        <a href="#" onclick="return false;">GitHub (add link)</a>
+        <a href="#" onclick="return false;">LinkedIn (add link)</a>
+        <a href="Biru_Yadav_Resume.pdf" download>Download resume</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>Built by Biru Yadav · 2026</footer>
+</div>
+
+<script>
+  const scene = document.querySelector('.car-scene');
+  const car = document.getElementById('car-svg');
+  const copy = document.querySelector('.scene-copy');
+  const hint = document.querySelector('.scroll-hint');
+  const speedLines = document.getElementById('speedLines');
+  const streaks = document.querySelectorAll('.light-streak');
+
+  let started = false;
+
+  function onScroll(){
+    const rect = scene.getBoundingClientRect();
+    const total = scene.offsetHeight - window.innerHeight;
+    let progress = -rect.top / total;
+    progress = Math.min(Math.max(progress, 0), 1);
+
+    const scale = 0.4 + progress * 3.6;
+    const translateY = 40 - progress * 40;
+    car.style.transform = `translate(-50%, -50%) translateY(${translateY}vh) scale(${scale})`;
+    car.style.left = '50%';
+    car.style.top = '58%';
+
+    copy.style.opacity = `${1 - progress * 1.6}`;
+    hint.style.opacity = `${1 - progress * 3}`;
+
+    const windIntensity = Math.max(0, (progress - 0.12) / 0.7);
+    speedLines.style.opacity = `${Math.min(windIntensity, 1) * 0.55}`;
+
+    streaks.forEach((s, i) => {
+      const el = s;
+      el.style.opacity = `${Math.min(windIntensity, 1) * 0.9}`;
+      if(windIntensity > 0.03 && !el.dataset.running){
+        el.dataset.running = '1';
+        const duration = 0.6 + Math.random() * 0.5;
+        el.style.animation = `streakMove ${duration}s linear infinite`;
+        el.style.animationDelay = `${i * 0.15}s`;
+      }
+      if(windIntensity <= 0.03 && el.dataset.running){
+        delete el.dataset.running;
+        el.style.animation = 'none';
+      }
+    });
+  }
+
+  window.addEventListener('scroll', onScroll);
+  window.addEventListener('resize', onScroll);
+  onScroll();
+</script>
+
+</body>
+</html>
